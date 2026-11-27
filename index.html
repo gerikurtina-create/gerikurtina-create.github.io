@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerald Kurtina · AI &amp; Automation</title>
+<meta name="description" content="Three projects by Gerald Kurtina: an n8n workflow tested on the failure cases, ServiceDue (a live SaaS for HVAC service companies) and a lead radar built on Google's official APIs.">
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --text: #1b1f23;
+    --muted: #5b636b;
+    --line: #e3e1dc;
+    --accent: #0f4c5c;
+    --accent-soft: #e4eff1;
+    --warm: #e8892b;
+    --ok: #1f7a4d;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121416;
+      --surface: #1a1d20;
+      --text: #ecebe8;
+      --muted: #a2a9b0;
+      --line: #2c3136;
+      --accent: #7cc4d3;
+      --accent-soft: #1d2d31;
+      --warm: #f0a254;
+      --ok: #5fc58f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+  header { padding: 64px 0 28px; }
+  .name { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; margin: 0; letter-spacing: -0.02em; }
+  .role { margin: 6px 0 18px; font-size: 1.15rem; color: var(--accent); font-weight: 600; }
+  .lead { font-size: 1.2rem; max-width: 640px; margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 0.95rem; margin-bottom: 22px; }
+  .meta span::before { content: "• "; color: var(--warm); }
+  .meta span:first-child::before { content: ""; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 999px; text-decoration: none;
+    font-weight: 600; font-size: 0.95rem; border: 1px solid var(--accent);
+  }
+  .btn.primary { background: var(--accent); color: var(--bg); }
+  .btn.ghost { color: var(--accent); }
+
+  .note {
+    margin: 8px 0 40px; padding: 16px 18px; border-left: 3px solid var(--warm);
+    background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; color: var(--muted);
+  }
+  .note strong { color: var(--text); }
+
+  h2.section { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 28px; margin-bottom: 22px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 1.4rem; line-height: 1.25; letter-spacing: -0.01em; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tag { font-size: 0.78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .tag.warm { background: transparent; border: 1px solid var(--warm); color: var(--warm); }
+  .card p { margin: 0 0 12px; }
+  .card ul { margin: 0 0 14px; padding-left: 20px; }
+  .card li { margin-bottom: 6px; }
+  .label { font-weight: 700; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .stat b { display: block; font-size: 1.5rem; line-height: 1.1; color: var(--accent); }
+  .stat span { font-size: 0.82rem; color: var(--muted); }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 16px 0 18px; font-size: 0.82rem; }
+  .node { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); white-space: nowrap; }
+  .node.check { border-color: var(--warm); }
+  .arrow { color: var(--muted); }
+  .arrow::before { content: "\2192"; }
+
+  figure { margin: 4px 0 18px; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line); }
+  figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+  .more { font-weight: 600; text-decoration: none; }
+  .more::after { content: " →"; }
+  .private { font-size: 0.9rem; color: var(--muted); }
+
+  .help { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 40px; }
+  .help div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 0.95rem; }
+  .help b { display: block; margin-bottom: 2px; }
+
+  footer { border-top: 1px solid var(--line); padding: 24px 0 48px; color: var(--muted); font-size: 0.9rem; }
+
+  @media (max-width: 640px) {
+    header { padding-top: 40px; }
+    .card { padding: 20px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .help { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1 class="name">Gerald Kurtina</h1>
+  <p class="role">AI &amp; Automation Specialist</p>
+  <p class="lead">I build automations and small web apps with AI coding agents. Then I test them on the cases that break things.</p>
+  <div class="meta">
+    <span>Remote from Albania (CET)</span>
+    <span>English, Italian, Albanian</span>
+    <span>Available now</span>
+  </div>
+  <div class="links">
+    <a class="btn primary" href="https://www.linkedin.com/in/gerald-kurtina">LinkedIn</a>
+    <a class="btn ghost" href="https://github.com/gerikurtina-create">GitHub</a>
+  </div>
+</header>
+
+<p class="note"><strong>How I work:</strong> I'm not a developer by training. I build with Claude Code and n8n, and I check the result the way a client would: with tests, real numbers and a link that works.</p>
+
+<h2 class="section">Three projects</h2>
+
+<article class="card">
+  <div class="tags"><span class="tag">n8n</span><span class="tag">Testing</span><span class="tag warm">Demo with test data</span></div>
+  <h3>An n8n workflow tested on the ugly cases</h3>
+  <p>Most workflow demos I've seen only show the normal case. Real requests arrive empty, half-finished or twice.</p>
+  <p><span class="label">What I built.</span> A quote-request workflow on the real n8n engine (2.42.6). It checks the request, asks a quote service for a price, checks the answer against the request and only then delivers.</p>
+  <div class="flow" aria-label="Workflow steps">
+    <span class="node">Start</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node check">Validate input</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node">Get quote (HTTP)</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node check">Validate quote</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node">Deliver (HTTP)</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node check">Validate receipt</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node">Result</span>
+  </div>
+  <p><span class="label">What happened.</span> My first version passed the normal case. Then an empty request crashed it at the very first node, before any check ran, so I fixed it and rebuilt my tests around the failures.</p>
+  <div class="stats">
+    <div class="stat"><b>31/31</b><span>development tests passed</span></div>
+    <div class="stat"><b>67</b><span>scenarios in a separate suite</span></div>
+    <div class="stat"><b>73</b><span>real n8n executions</span></div>
+    <div class="stat"><b>3</b><span>tries at most, 350 ms timeout</span></div>
+  </div>
+  <ul>
+    <li>A bad request, or a quote for the wrong customer, is rejected before anything is delivered.</li>
+    <li>If the delivery receipt is lost or wrong, the result is <em>indeterminate</em>, not <em>failed</em>, because the delivery may already have happened.</li>
+    <li>The same request sent twice is delivered once.</li>
+  </ul>
+  <a class="more" href="https://github.com/gerikurtina-create/n8n-rfq-workflow-tests">Code, tests and reports on GitHub</a>
+</article>
+
+<article class="card">
+  <div class="tags"><span class="tag">Live SaaS</span><span class="tag">React</span><span class="tag">Supabase</span></div>
+  <h3>ServiceDue: service reminders for HVAC companies</h3>
+  <figure>
+    <img src="img/servicedue.png" width="1200" height="627" alt="ServiceDue home page: a due list of customers with overdue boiler and air-conditioning services and a WhatsApp button next to each one.">
+    <figcaption>The public site, with sample data in the due list.</figcaption>
+  </figure>
+  <p>I built it for small heating and air-conditioning service companies. It's a subscription web app that shows which customers are due for service, opens a ready-made WhatsApp, SMS or email reminder in one tap, and keeps units, visits and payments in one place.</p>
+  <ul>
+    <li>I took it from an idea to a public site: landing page, live demo, 14-day free trial, €29/month plan.</li>
+    <li>One app for many businesses, and each one sees only its own data. I made sure of that with Supabase row-level security and automated tests.</li>
+    <li>React, Tailwind, Supabase, Cloudflare Pages. Built with Claude Code.</li>
+    <li>It's early: the product is live and I'm looking for its first customers.</li>
+  </ul>
+  <a class="more" href="https://servicedue.28guide.com">See the live site</a>
+</article>
+
+<article class="card">
+  <div class="tags"><span class="tag">Python</span><span class="tag">Google APIs</span><span class="tag">B2B research</span></div>
+  <h3>A lead radar for local businesses in Italy</h3>
+  <p>For an early-stage project selling web services to small businesses, the question was simple: who do we call first? Finding and checking businesses by hand took me days.</p>
+  <p><span class="label">What I built.</span> A Python script, written with Claude, on Google's official Places and PageSpeed Insights APIs. In one run it searches 8 categories, removes duplicates, flags businesses without their own website, measures how fast their site loads on a phone and gives each one a score from 0 to 100.</p>
+  <div class="stats">
+    <div class="stat"><b>719</b><span>businesses found</span></div>
+    <div class="stat"><b>647</b><span>valid contacts</span></div>
+    <div class="stat"><b>310</b><span>without a website</span></div>
+    <div class="stat"><b>51/60</b><span>sites over 4 s on a phone</span></div>
+  </div>
+  <p>What took me days now takes about an hour, and each week there's a ranked list of 30 businesses to visit. The 4-second number became the main sales argument, because an owner can check it in a minute.</p>
+  <p class="private">The code is private (partner project). I'm happy to walk through it on a call.</p>
+</article>
+
+<h2 class="section">What I can help with</h2>
+<div class="help">
+  <div><b>n8n and Make workflows</b>with error handling, retries and protection against duplicates</div>
+  <div><b>Lead research and scoring</b>on official APIs, with the source of every data point</div>
+  <div><b>Small web apps and internal tools</b>built with Claude Code and tested before handover</div>
+  <div><b>Work for the Italian market</b>research, outreach and customer contact in Italian</div>
+</div>
+
+<footer>
+  You can reach me on <a href="https://www.linkedin.com/in/gerald-kurtina">LinkedIn</a>. My code is on <a href="https://github.com/gerikurtina-create">GitHub</a>. Updated November 2026.
+</footer>
+
+</div>
+</body>
+</html>
