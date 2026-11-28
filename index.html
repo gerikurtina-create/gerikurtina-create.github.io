@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gerald Kurtina · AI &amp; Automation</title>
-<meta name="description" content="Three projects by Gerald Kurtina: an n8n workflow tested on the failure cases, ServiceDue (a live SaaS for HVAC service companies) and a lead radar built on Google's official APIs.">
+<meta name="description" content="Projects by Gerald Kurtina: two n8n workflows tested on the failure cases (quote requests and lead follow-up), ServiceDue (a live SaaS for HVAC service companies) and a lead radar built on Google's official APIs.">
 <link rel="canonical" href="https://gerikurtina-create.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gerikurtina-create.github.io/">
 <meta property="og:title" content="Gerald Kurtina · AI & Automation Specialist">
-<meta property="og:description" content="Three projects: an n8n workflow tested on the ugly cases, ServiceDue (a live SaaS) and a lead radar on Google's official APIs. Remote from Albania.">
+<meta property="og:description" content="Lead lists with a source for every contact, n8n follow-up tested on the cases that break things, ServiceDue (a live SaaS) and a lead radar on Google's official APIs. Remote from Albania.">
 <meta property="og:image" content="https://gerikurtina-create.github.io/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
@@ -148,13 +148,13 @@
   <p>I find the companies you should be selling to. Then I make sure none of them gets forgotten.</p>
   <ul>
     <li><span class="label">The list.</span> 100 companies that match your target, each with the person who decides, a public phone or email and a source link for every data point. First 10 free. From $150.</li>
-    <li><span class="label">The follow-up.</span> New leads get an automatic first email and reminders, so nobody waits three days for an answer. Built with n8n and tested on the cases that break things. From $300.</li>
+    <li><span class="label">The follow-up.</span> New leads get an automatic first email and reminders, so nobody waits three days for an answer. Built with n8n and tested on the cases that break things (<a href="https://github.com/gerikurtina-create/n8n-lead-followup-demo">see the demo</a>). From $300.</li>
   </ul>
   <p>Official sources first: company websites, business registers, Google's APIs. If I can't verify something, I mark it. I don't guess.</p>
   <a class="more" href="sample-leads.html">See a sample list: 20 UK cleaning-supply distributors</a>
 </article>
 
-<h2 class="section">Three projects</h2>
+<h2 class="section">Projects</h2>
 
 <article class="card">
   <div class="tags"><span class="tag">n8n</span><span class="tag">Testing</span><span class="tag warm">Demo with test data</span></div>
@@ -183,6 +183,33 @@
     <li>The same request sent twice is delivered once.</li>
   </ul>
   <a class="more" href="https://github.com/gerikurtina-create/n8n-rfq-workflow-tests">Code, tests and reports on GitHub</a>
+</article>
+
+<article class="card">
+  <div class="tags"><span class="tag">n8n</span><span class="tag">Lead follow-up</span><span class="tag warm">Demo with test data</span></div>
+  <h3>Lead follow-up that never emails anyone twice</h3>
+  <p>I built it so a new lead gets an answer right away, and a reminder two days later only if nobody has replied. That part is easy. The hard part is what happens when the mail service or the CRM misbehaves.</p>
+  <div class="flow" aria-label="Workflow steps">
+    <span class="node">New lead</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node check">Validate</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node check">Duplicate?</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node">Store in CRM</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node">First reply</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node check">Check receipt</span><span class="arrow" aria-hidden="true"></span>
+    <span class="node">Reminder sweep</span>
+  </div>
+  <p><span class="label">What happened.</span> My first version passed 40 of 42 cases. When two leads were due and the mail service failed once, n8n's retry only looked at the first lead, so the second one got no retry. I changed it to send one lead at a time, and every case passed.</p>
+  <div class="stats">
+    <div class="stat"><b>42/42</b><span>cases passed</span></div>
+    <div class="stat"><b>247</b><span>checks on what was really sent</span></div>
+    <div class="stat"><b>58</b><span>real n8n executions</span></div>
+    <div class="stat"><b>3</b><span>tries at most, 400 ms timeout</span></div>
+  </div>
+  <ul>
+    <li>I store the lead before anyone is emailed. If the CRM fails, nobody gets an email we can't follow up on.</li>
+    <li>If an email may have gone out but the receipt is lost, I don't send it again. It's marked for a person to check.</li>
+  </ul>
+  <a class="more" href="https://github.com/gerikurtina-create/n8n-lead-followup-demo">Code, tests and reports on GitHub</a>
 </article>
 
 <article class="card">
