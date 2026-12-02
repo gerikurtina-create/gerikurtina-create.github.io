@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>n8n Crash Test · Gerald Kurtina</title>
+<meta name="description" content="I ran 67 of the most viewed n8n templates on the real engine and made one service fail once. 151 of 157 runs stopped.">
+<link rel="canonical" href="https://gerikurtina-create.github.io/n8n-crash-test.html">
+<meta property="og:title" content="I broke 67 popular n8n templates on purpose">
+<meta property="og:description" content="One failed call, once. 151 of 157 runs stopped. One setting fixed all 157. Method, numbers and limits.">
+<meta property="og:image" content="https://gerikurtina-create.github.io/img/og.png">
+<style>
+:root{--bg:#f7f6f3;--surface:#fff;--text:#1b1f23;--muted:#5b636b;--line:#e3e1dc;--accent:#0f4c5c;--warm:#e8892b;--bad:#b4442c;--good:#2f7d4f}
+@media (prefers-color-scheme: dark){:root{--bg:#121416;--surface:#1a1d20;--text:#ecebe8;--muted:#a2a9b0;--line:#2c3136;--accent:#7cc4d3;--warm:#f0a254;--bad:#e07a62;--good:#6cc08f}}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)} .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{padding:48px 0 8px} h1{font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.15;margin:0 0 10px}
+h2{font-size:1.15rem;margin:34px 0 8px} .lead{font-size:1.12rem;margin:0 0 6px} .muted{color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0}
+.box ul,.box ol{margin:6px 0 0;padding-left:20px} li{margin:4px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:1.7rem;line-height:1.1} .stat span{font-size:.9rem;color:var(--muted)}
+.stat.bad b{color:var(--bad)} .stat.good b{color:var(--good)}
+.bar{margin:6px 0 14px} .bar .row{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;font-size:.92rem;margin:6px 0}
+.track{height:14px;border-radius:7px;background:var(--line);overflow:hidden} .fill{height:100%;border-radius:7px}
+.example{border-left:4px solid var(--warm);padding:4px 0 4px 14px;margin:14px 0}
+.btn{display:inline-block;margin-top:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--accent);text-decoration:none;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--surface)}
+footer{padding:30px 0 50px;color:var(--muted);font-size:.9rem}
+@media (max-width:640px){.stats{grid-template-columns:1fr}.bar .row{grid-template-columns:1fr 54px}.bar .row .track{grid-column:1 / -1;grid-row:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p class="muted"><a href="./">← Gerald Kurtina</a></p>
+<h1>I broke 67 popular n8n templates on purpose</h1>
+<p class="lead">n8n's public library has about 14,000 templates. I took the 200 most viewed and asked one question: what happens when a service fails once?</p>
+<p class="muted">Counted and run on 1 December 2026. The 200 templates have between 21,257 and 1.85 million views each.</p>
+</header>
+
+<div class="stats">
+<div class="stat bad"><b>147 of 155</b><span>templates that call an outside service never retry it</span></div>
+<div class="stat bad"><b>151 of 157</b><span>runs stopped after one failed call</span></div>
+<div class="stat good"><b>157 of 157</b><span>finished once Retry On Fail was on</span></div>
+</div>
+
+<h2>Reading them</h2>
+<p>155 of the 200 call an outside service: Google Sheets, Gmail, Telegram, an API.</p>
+<div class="bar" role="img" aria-label="Of 155 templates: 147 never retry, 126 have no protection of any kind">
+<div class="row"><span>Never retry</span><div class="track"><div class="fill" style="width:94.8%;background:var(--bad)"></div></div><b>147</b></div>
+<div class="row"><span>No protection at all</span><div class="track"><div class="fill" style="width:81.3%;background:var(--warm)"></div></div><b>126</b></div>
+</div>
+<p>"No protection at all" means no retry, no error handling and no error workflow. Across 754 outside steps, 13 retry.</p>
+
+<h2>Running them</h2>
+<p>Reading isn't proof. So I ran the ones I could run safely on the real n8n engine (2.42.6), cut off from the internet, with every outside service replaced by a local stand-in and the retry and error settings left the way the author had them. Then I made one step fail. Once, with a 503, one step at a time.</p>
+<div class="box"><ul>
+<li><strong>67 templates, 157 runs.</strong></li>
+<li><strong>151 runs stopped right there.</strong> The other 6 had error handling on that step, and it worked.</li>
+<li><strong>In 10 templates something had already gone out:</strong> a reply, a post, a row in a sheet. The rest never ran.</li>
+</ul></div>
+<div class="example"><p><strong>My favourite is an email assistant.</strong> It replies, then marks the email as read. I failed the second step. The reply was out, and the inbox still said "unread".</p></div>
+<p>After that I switched on one setting, Retry On Fail with 3 tries, and ran all 157 again. 157 finished.</p>
+<p>These templates aren't bad. They're teaching examples, and I'd guess most authors keep them simple on purpose, so the trouble only starts when someone copies one for a client and nobody adds the rest.</p>
+
+<h2>Before you switch on retry everywhere</h2>
+<div class="box"><ol>
+<li><strong>A lost answer is not a failed send.</strong> If the answer gets lost, the message may have gone out already, and a retry sends it twice. Sending steps need an ID the other side can recognise, or a person who checks.</li>
+<li><strong>Several items, one decision.</strong> If a step handles several items and continues on fail, n8n 2.42.6 only looks at the first item when it decides to retry. I found that one in <a href="https://github.com/gerikurtina-create/n8n-lead-followup-demo">my own workflow</a>.</li>
+</ol></div>
+
+<h2>What I didn't test</h2>
+<p>Templates with custom code or system commands (81), because I don't run strangers' code. AI steps, because n8n's OpenAI chat model already retries on its own. Slow answers, rate limits, real accounts. The stand-ins give generic answers, so a run can take another path than it would in real life, and I sorted the steps by type and operation, so I may have a few wrong.</p>
+<p>I'm not a programmer by trade. I built this with Claude Code and checked the numbers twice. No template or author is named here on purpose.</p>
+
+<div class="box">
+<h2 style="margin-top:0">Want yours tested?</h2>
+<p>The first 3 are free. Send me the exported workflow with the credentials removed. You get back what broke, what had already gone out when it broke, and the setting that fixes it. I don't need access to your account.</p>
+<a class="btn primary" href="https://www.linkedin.com/in/gerald-kurtina">Message me on LinkedIn</a>
+</div>
+
+<footer>Gerald Kurtina · Remote from Albania (CET) · <a href="./">Portfolio</a></footer>
+</div>
+</body>
+</html>
